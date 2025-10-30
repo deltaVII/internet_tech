@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>ТехноВзор - Магазин телевизоров</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav class="main-nav">
+            <div class="logo">
+                <img id="HeaderLogo" src="img/Logo.svg" alt="logo">
+                ТехноВзор
+            </div>
+            <ul>
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="contacts.html">Контакты</a></li>
+            </ul>
+
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Лучшие телевизоры 2023 года</h1>
+            <p>OLED, QLED и Smart TV по выгодным ценам</p>
+        </section>
+
+        <section class="featured-products">
+            <h2>Популярные модели</h2>
+            <div class="products-grid" id="featuredProducts">
+                <!-- Динамически загружаемые товары -->
+            </div>
+        </section>
+    </main>
+        <div class="auth-container">
+        <div class="auth-tabs">
+            <button class="auth-tab active" data-tab="login">Вход</button>
+            <button class="auth-tab" data-tab="register">Регистрация</button>
+        </div>
+        
+        <!-- Форма авторизации -->
+        <form id="login-form" class="auth-form active">
+            <div class="form-group">
+                <label for="login-username">Логин</label>
+                <input type="text" id="login-username" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="login-password">Пароль</label>
+                <input type="password" id="login-password" class="form-control" required>
+            </div>
+            <button type="submit" class="submit-btn">Войти</button>
+        </form>
+        
+        <!-- Форма регистрации -->
+        <form id="register-form" class="auth-form">
+            <div class="form-group">
+                <label for="register-username">Логин</label>
+                <input type="text" id="register-username" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="register-password">Пароль</label>
+                <input type="password" id="register-password" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="user-type">Тип пользователя</label>
+                <select id="user-type" class="form-control" required>
+                    <option value="people">Физическое лицо</option>
+                    <option value="organization">Организация</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="address">Адрес</label>
+                <input type="text" id="address" class="form-control" required>
+            </div>
+            <div id="people-field" class="form-group conditional-field active">
+                <label for="name">Имя</label>
+                <input type="text" id="name" class="form-control">
+            </div>
+            <div id="org-field" class="form-group conditional-field">
+                <label for="orgname">Название организации</label>
+                <input type="text" id="orgname" class="form-control">
+            </div>
+            <button type="submit" class="submit-btn">Зарегистрироваться</button>
+        </form>
+    </div>
+    <script src="auth.js"></script>
+
+    <script src="script.js"></script>
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-section about">
+                <h3>О компании</h3>
+                <p>ТехноВзор - ведущий поставщик телевизоров. Мы предлагаем только качественную продукцию от проверенных брендов.</p>
+                <div class="social-links">
+                    <a href="#" title="ВКонтакте">VK</a>
+                    <a href="#" title="Telegram">TG</a>
+                    <a href="#" title="YouTube">YT</a>
+                </div>
+            </div>
+            
+            <div class="footer-section footer-links">
+                <h3>Полезные ссылки</h3>
+                <ul>
+                    <li><a href="index.html">Главная</a></li>
+                    <li><a href="products.html">Каталог товаров</a></li>
+                    <li><a href="contacts.html">Контакты</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section contact-info">
+                <h3>Контактная информация</h3>
+                <div>
+                    <span>г. Москва, ул. Техническая, д. 42</span>
+                </div>
+                <div>
+                    <span>+7 (495) 123-45-67</span>
+                </div>
+                <div>
+                    <span>info@technovzor.ru</span>
+                </div>
+                <div>
+                    <span>Пн-Вс: 10:00-22:00</span>
+                </div>
+            </div>
+            
+            <div class="footer-section map">
+                <h3>Как добраться</h3>
+                <div id="map"></div>
+            </div>
+        </div>
+    </footer>
+    <script src="https://api-maps.yandex.ru/2.1/?apikey=7fd358c4-b339-45cc-8b95-71ab7ef6f5b9&lang=ru_RU" type="text/javascript"></script>
+    <script src="yandex.js"></script>
+</body>
+</html>
