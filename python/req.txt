@@ -1,2 +1,5 @@
 fastapi[standard]
 SQLAlchemy
+jinja2
+psycopg2
+PyJWT
