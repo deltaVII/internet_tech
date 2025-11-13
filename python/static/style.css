@@ -24,7 +24,7 @@ body {
     list-style: none;
 }
 
-.main-nav li a {
+.main-nav li a, .main-nav li button {
     color: white;
     text-decoration: none;
     padding: 0.5rem 1rem;
@@ -209,8 +209,8 @@ body {
 }
 
 #mainImage {
-    max-width: 900px;
-    max-height: 600px;
+    max-width: 650px;
+    max-height: 450px;
 }
 
 

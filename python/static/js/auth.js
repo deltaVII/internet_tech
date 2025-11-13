@@ -1,88 +1,161 @@
-        document.addEventListener('DOMContentLoaded', async function() {
-            // Переключение между формами авторизации и регистрации
-            const tabs = document.querySelectorAll('.auth-tab');
-            const forms = document.querySelectorAll('.auth-form');
+document.addEventListener('DOMContentLoaded', function() {
+    // Создаем табы для переключения между формами
+    const authTab = document.querySelector('.auth-tab');
+    const tabsHTML = `
+        <div class="auth-tabs">
+            <button class="auth-tab-btn active" data-form="login-form">Вход</button>
+            <button class="auth-tab-btn" data-form="register-form">Регистрация</button>
+        </div>
+    `;
+    authTab.insertAdjacentHTML('afterbegin', tabsHTML);
+
+    // Элементы DOM
+    const tabButtons = document.querySelectorAll('.auth-tab-btn');
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const forms = document.querySelectorAll('.auth-form');
+
+    // Стили для табов и форм
+    const style = document.createElement('style');
+    style.textContent = `
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        .auth-tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        .auth-tab-btn.active {
+            border-bottom-color: #007bff;
+            color: #007bff;
+        }
+        .auth-form {
+            display: none;
+        }
+        .auth-form.active {
+            display: block;
+        }
+    `;
+    document.head.appendChild(style);
+
+    // Переключение между формами
+    tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const formId = btn.dataset.form;
             
-            tabs.forEach(tab => {
-                tab.addEventListener('click', function() {
-                    const targetTab = this.getAttribute('data-tab');
-                    
-                    // Обновляем активные табы
-                    tabs.forEach(t => t.classList.remove('active'));
-                    this.classList.add('active');
-                    
-                    // Показываем соответствующую форму
-                    forms.forEach(form => {
-                        form.classList.remove('active');
-                        if (form.id === `${targetTab}-form`) {
-                            form.classList.add('active');
-                        }
-                    });
-                });
-            });
+            // Обновляем активные табы
+            tabButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
             
-            // Динамическое изменение полей в зависимости от типа пользователя
-            const userType = document.getElementById('user-type');
-            const peopleField = document.getElementById('people-field');
-            const orgField = document.getElementById('org-field');
-            
-            userType.addEventListener('change', function() {
-                if (this.value === 'people') {
-                    peopleField.classList.add('active');
-                    orgField.classList.remove('active');
-                } else {
-                    peopleField.classList.remove('active');
-                    orgField.classList.add('active');
-                }
-            });
-            
-            // Обработка отправки форм
-            const loginForm = document.getElementById('login-form');
-            const registerForm = document.getElementById('register-form');
-            
-            loginForm.addEventListener('submit', async function(e) {
-                e.preventDefault();
-                const login = document.getElementById('login-username').value;
-                const password = document.getElementById('login-password').value;
-                response = await fetch("login.php", {
-                    "method": "POST",
-                    "body": `{
-                        "login": "${login}",
-                        "password": "${password}"
-                    }`
-                });
-                if (response.status === 200)
-                {
-                    alert(`Вход выполнен!\nЛогин: ${username}`);
-                }
-                else if (response.status === 401) {
-                    alert(`Неверный логин или пароль`);
-                }
-            });
-            
-            registerForm.addEventListener('submit', async function(e) {
-                e.preventDefault();
-                const login = document.getElementById('register-username').value;
-                const password = document.getElementById('register-password').value;
-                const type = document.getElementById('user-type').value;
-                const address = document.getElementById('address').value;
-                const name = type === 'people' ? document.getElementById('name').value : '';
-                const orgname = type === 'organization' ? document.getElementById('orgname').value : '';
-                response = await fetch("register.php", {
-                    "method": "POST",
-                    "body": `{
-                        "login": "${login}",
-                        "password": "${password}",
-                        "type": "${type}",
-                        "address": "${address}",
-                        "${type === "people" ? "name" : "orgname"}": "${type === "people" ? name : orgname}"
-                    }`
-                });
-                if (response.status === 200) {
-                    alert(`Регистрация завершена!\nЛогин: ${login}\nТип: ${type}\nАдрес: ${address}\n${type === 'people' ? 'Имя: ' + name : 'Название организации: ' + orgname}`);
-                }
-                else if (response.status === 400) {
-                    alert("Регистрация не успешна!");
-                }
-            });
+            // Показываем/скрываем формы
+            forms.forEach(form => form.classList.remove('active'));
+            document.getElementById(formId).classList.add('active');
         });
+    });
+
+    // Обработка формы логина
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const loginData = {
+            login: document.getElementById('login-login').value,
+            password: document.getElementById('login-password').value
+        };
+
+        try {
+            const response = await fetch('/../user/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(loginData)
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                alert('Успешный вход!');
+                localStorage.setItem('authToken', result.token);
+                window.location.replace("main.html")
+            } else {
+                alert('Ошибка входа!');
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Ошибка сети');
+        }
+    });
+
+    // Обработка формы регистрации
+    registerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const password = document.getElementById('register-password').value;
+    const passwordAgain = document.getElementById('register-password-again').value;
+    
+    // Проверка равенства паролей
+    if (password !== passwordAgain) {
+        alert('Пароли не совпадают!');
+        return;
+    }
+
+        const registerData = {
+            login: document.getElementById('register-login').value,
+            password: document.getElementById('register-password').value,
+            is_organisation: document.getElementById('user-type').value === "people" ? false : true
+        };
+
+
+        try {
+            const response = await fetch('/../user/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(registerData)
+            });
+
+            if (response.ok) {
+                alert('Регистрация успешна!');
+                tabButtons[0].click();
+            } else if (response.status === 409) {
+                alert('Логин уже используется');
+            } else {
+                alert('Ошибка регистрации!');
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Ошибка сети');
+        }
+    });
+});
+
+document.getElementById('register-password-again').addEventListener('input', function() {
+    const password = document.getElementById('register-password').value;
+    const passwordAgain = this.value;
+    const submitBtn = document.getElementById('register-form').querySelector('.submit-btn');
+    
+    if (passwordAgain && password !== passwordAgain) {
+        this.style.borderColor = 'red';
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.5';
+    } else {
+        this.style.borderColor = '';
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '1';
+    }
+});
+
+// Также проверяем основное поле пароля
+document.getElementById('register-password').addEventListener('input', function() {
+    const passwordAgain = document.getElementById('register-password-again').value;
+    if (passwordAgain) {
+        document.getElementById('register-password-again').dispatchEvent(new Event('input'));
+    }
+});
+

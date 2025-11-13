@@ -1,93 +1,82 @@
-        // Конфигурация типов заказа
-        const orderTypes = {
-            retail: { discount: 0, minQty: 1, maxQty: 999 },
-            micro: { discount: 10, minQty: 10, maxQty: 999 },
-            wholesale: { discount: 40, minQty: 50, maxQty: 999 }
-        };
+const container = document.getElementById('container');
+        
 
-        var tvData = {
-            "cost": 0,
-            "name": "...",
-        };
-        // Элементы DOM
-        const elements = {
-            tvInfo: document.getElementById('tv-info'),
-            quantity: document.getElementById('quantity'),
-            type: document.getElementById('type'),
-            finalPrice: document.getElementById('final-price'),
-            quantityError: document.getElementById('quantity-error')
-        };
+        if (!isAuthenticated) {
+            container.innerHTML = '<p>Нужна авторизация</p>';
+        } else {
+            loadOrders();
+        }
 
-        // Инициализация формы
-        function initForm() {
-            loadTvInfo();
-            updateValidationRules();
-            calculatePrice();
+        async function loadOrders() {
+            try {
+                const response = await fetch('/order/my', {headers: {"Authorization": getAuthToken()}}); // Ваш URL API для заказов
+                
+                if (!response.ok) {
+                    throw new Error('Ошибка загрузки заказов');
+                }
+                
+                const data = await response.json();
+                renderOrders(data);
+            } catch (error) {
+                container.innerHTML = '<p>Ошибка загрузки заказов: ' + error.message + '</p>';
+            }
+        }
+
+        function renderOrders(data) {
+            if (!data.orders || data.orders.length === 0) {
+                container.innerHTML = '<div class="no-orders">У вас пока нет заказов</div>';
+                return;
+            }
+
+            let html = '<h1>Мои заказы</h1>';
             
-            // Обработчики событий
-            elements.quantity.addEventListener('input', calculatePrice);
-            elements.type.addEventListener('change', function() {
-                updateValidationRules();
-                calculatePrice();
+            data.orders.forEach(order => {
+                html += `
+                    <div class="order">
+                        <div class="order-header">
+                            <div class="order-id">Заказ #${order.order_id}</div>
+                            <div class="order-cost">${order.cost} руб.</div>
+                        </div>
+                        
+                        <div class="order-info">
+                            <div><strong>Email:</strong> ${order.mail}</div>
+                            <div><strong>Адрес:</strong> ${order.address}</div>
+                        </div>
+                        
+                        <table class="product-list">
+                            <thead>
+                                <tr>
+                                    <th>Товар</th>
+                                    <th>Количество</th>
+                                    <th>Цена за шт.</th>
+                                    <th>Стоимость</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                // Добавляем товары заказа
+                order.products.forEach(product => {
+                    const productTotal = product.count * product.cost;
+                    html += `
+                        <tr>
+                            <td>${product.name} (ID: ${product.product_id})</td>
+                            <td>${product.count}</td>
+                            <td>${product.cost} руб.</td>
+                            <td>${productTotal} руб.</td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
             });
+            
+            container.innerHTML = html;
         }
 
-        // Загрузка информации о телевизоре
-        async function loadTvInfo() {
-            // Имитация загрузки с бэкенда
-            response = await fetch(`product.php?id=${(new URLSearchParams(window.location.search)).get('id')}`)
-            tvData = (await (response).json())["product"]
-            if (response.status === 404)
-            {
-                alert("404 ничего не найдено")
-            }
-            elements.tvInfo.innerHTML = `
-                <strong>${tvData.name}</strong><br>
-                Базовая цена: ${tvData.cost} руб.
-            `;
-            calculatePrice();
-        }
-
-        // Обновление правил валидации
-        function updateValidationRules() {
-            const selectedType = elements.type.value;
-            const rules = orderTypes[selectedType];
-            
-            elements.quantity.min = rules.minQty;
-            elements.quantity.max = rules.maxQty;
-            elements.quantity.value = Math.max(rules.minQty, elements.quantity.value);
-            
-            updateQuantityError();
-        }
-
-        // Обновление сообщения об ошибке количества
-        function updateQuantityError() {
-            const quantity = parseInt(elements.quantity.value);
-            const rules = orderTypes[elements.type.value];
-            
-            if (quantity < rules.minQty || quantity > rules.maxQty) {
-                elements.quantityError.textContent = 
-                    `Для выбранного типа заказа количество должно быть от ${rules.minQty} до ${rules.maxQty}`;
-                elements.quantityError.classList.remove('hidden');
-            } else {
-                elements.quantityError.classList.add('hidden');
-            }
-        }
-
-        // Расчет итоговой цены
-        function calculatePrice() {
-            const quantity = parseInt(elements.quantity.value) || 0;
-            const selectedType = elements.type.value;
-            const rules = orderTypes[selectedType];
-            
-            updateQuantityError();
-            
-            const discount = rules.discount;
-            const total = quantity * tvData.cost * (1 - discount/100);
-            
-            elements.finalPrice.textContent = 
-                `${total.toFixed(2)} руб. (скидка ${discount}%, ${quantity} шт.)`;
-        }
-
-        // Инициализация при загрузке страницы
-        document.addEventListener('DOMContentLoaded', initForm);
+        // Опционально: автоматическое обновление заказов каждые 30 секунд
+        // setInterval(loadOrders, 30000);

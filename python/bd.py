@@ -4,7 +4,7 @@ from sqlalchemy import create_engine, ForeignKey
 from sqlalchemy.orm import Session, DeclarativeBase, Mapped, mapped_column, relationship
 
 
-bd_engine = create_engine("postgresql://tvuser:12345678@127.0.0.1:5432/tv")
+bd_engine = create_engine("postgresql://tvuser:qejwqwekkSDFksdofkPSDFkskdflSDFMSDF@postgres:5432/tv")
 
 
 def get_session() -> Generator[Session, None, None]:

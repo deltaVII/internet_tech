@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav class="main-nav">
+            <div class="logo">
+                <img id="HeaderLogo" src="img/Logo.svg" alt="logo">
+                ТехноВзор
+            </div>
+            <ul>
+                <li><a href="main.html">Главная</a></li>
+                <li><a id="auth-logout" href="auth.html">Авторизация</a></li>
+                <li><a href="basket.html">Корзина</a></li>
+                <li><a href="order.html">Заказы</a></li>
+            </ul>
+
+        </nav>
+    </header>
+    <script src="js/base.js"></script>
+
+        {% block body %}
+        {% endblock %}
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-section about">
+                <h3>О компании</h3>
+                <p>ТехноВзор - ведущий поставщик телевизоров. Мы предлагаем только качественную продукцию от проверенных брендов.</p>
+                <div class="social-links">
+                    <a href="#" title="ВКонтакте">VK</a>
+                    <a href="#" title="Telegram">TG</a>
+                    <a href="#" title="YouTube">YT</a>
+                </div>
+            </div>
+            
+            <div class="footer-section contact-info">
+                <h3>Контактная информация</h3>
+                <div>
+                    <span>г. Москва, ул. Техническая, д. 42</span>
+                </div>
+                <div>
+                    <span>+7 (495) 123-45-67</span>
+                </div>
+                <div>
+                    <span>info@technovzor.ru</span>
+                </div>
+                <div>
+                    <span>Пн-Вс: 10:00-22:00</span>
+                </div>
+            </div>
+            
+            <div class="footer-section map">
+                <h3>Как добраться</h3>
+                <div id="map"></div>
+            </div>
+        </div>
+    </footer>
+    <script src="https://api-maps.yandex.ru/2.1/?apikey=7fd358c4-b339-45cc-8b95-71ab7ef6f5b9&lang=ru_RU" type="text/javascript"></script>
+    <script src="js/yandex.js"></script>
+</body>
+</html>

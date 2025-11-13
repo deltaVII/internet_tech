@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Response, Header, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 
-from bd import get_session, Product, Basket
+from bd import get_session, Product, Basket, User
 from user import verify_user
 
 
@@ -19,13 +19,21 @@ def get_my_basket(
     user_id: Annotated[int, Depends(verify_user)],
 ):
     stmt_basket = select(Basket) \
-        .where(Basket.user_id==user_id)
+        .where(Basket.user_id==user_id) \
+        .order_by(Basket.product_id)
     basket = session.scalars(stmt_basket)
+
+    stmt_user = select(User) \
+        .where(User.user_id == user_id)
+    user = session.scalar(stmt_user)
+    assert user
+
     return {'basket': [
         {
             "product_id": product.product_id,
             "count": product.count,
             "product_name": product.product.name,
+            "cost": product.product.cost - (product.product.cost // 10 if user.is_organisation else 0)
         } for product in basket.all()
     ]}
 

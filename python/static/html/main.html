@@ -1,0 +1,21 @@
+{% extends "html/base.html" %}
+{% block title %}Каталог{% endblock %}
+{% block body %}
+
+    <main>
+        <section class="hero">
+            <h1>Лучшие телевизоры 2023 года</h1>
+            <p>OLED, QLED и Smart TV по выгодным ценам</p>
+        </section>
+
+        <section class="featured-products">
+            <h2>Популярные модели</h2>
+            <div class="products-grid" id="featuredProducts">
+                <!-- Динамически загружаемые товары -->
+            </div>
+        </section>
+    </main>
+
+
+    <script src="js/main.js"></script>
+ {% endblock %}

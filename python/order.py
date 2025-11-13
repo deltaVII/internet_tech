@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Response, Header, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 
-from bd import get_session, Product, Basket, Order, OrderProduct
+from bd import get_session, Product, Basket, Order, OrderProduct, User
 from user import verify_user
 
 
@@ -21,6 +21,7 @@ def get_my_orders(
     stmt_orders = select(Order) \
         .where(Order.user_id==user_id)
     orders = session.scalars(stmt_orders)
+
     return {'orders': [
         {
             "order_id": order.order_id,
@@ -51,6 +52,12 @@ def add_to_basket(
     stmt_basket = select(Basket).where(Basket.user_id==user_id)
     basket = session.scalars(stmt_basket)
 
+    
+    stmt_user = select(User) \
+        .where(User.user_id == user_id)
+    user = session.scalar(stmt_user)
+    assert user
+
     order = Order()
     order.cost = 0
     order.mail = create_order_data.mail
@@ -62,6 +69,7 @@ def add_to_basket(
         order.order_product.append(
             OrderProduct(count=i.count, product_id=i.product_id)
         )
+        order.cost += (i.product.cost - (i.product.cost // 10 if user.is_organisation else 0)) * i.count
 
     if not order.order_product:
         raise HTTPException(409)

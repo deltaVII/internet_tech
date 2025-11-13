@@ -21,6 +21,7 @@ def get_products(
     return {'products': [
         {
             "product_id": product.product_id,
+            "name": product.name,
             "description": product.description,
             "img_url": product.img_url,
             "cost": product.cost,
@@ -39,6 +40,7 @@ def get_product(
     else:
         return {
             "product_id": product.product_id,
+            "name": product.name,
             "description": product.description,
             "img_url": product.img_url,
             "cost": product.cost,
